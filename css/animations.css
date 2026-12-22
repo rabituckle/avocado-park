@@ -1,0 +1,250 @@
+/* Tiệm Bơ Dạo Bước — Keyframes & Gentle Animations */
+
+@keyframes floatGentle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(1.5deg); }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.025, 0.975); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2.5deg); }
+}
+
+@keyframes ripplePulse {
+  0% { opacity: 0.55; transform: scale(0.9); }
+  70% { opacity: 0.18; transform: scale(1.14); }
+  100% { opacity: 0; transform: scale(1.22); }
+}
+
+@keyframes walkBob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-3.5px) rotate(2deg); }
+}
+
+@keyframes jumpCelebrate {
+  0% { transform: translateY(0) scale(1, 1); }
+  25% { transform: translateY(-18px) scale(0.94, 1.08); }
+  50% { transform: translateY(-22px) scale(1.06, 0.95) rotate(-5deg); }
+  72% { transform: translateY(-10px) scale(1, 1) rotate(5deg); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes spinReel {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ephemeralFloatUp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.84);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, -8px) scale(1);
+  }
+  75% {
+    opacity: 0.92;
+    transform: translate(-50%, -44px) scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -68px) scale(0.96);
+  }
+}
+
+@keyframes pawBounce {
+  0%, 100% { transform: translateY(0) scale(1) rotate(-6deg); }
+  40% { transform: translateY(-6px) scale(1.08) rotate(6deg); }
+  70% { transform: translateY(-2px) scale(1.03) rotate(-3deg); }
+}
+
+@keyframes heartFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -12px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--drift, 0px)), -54px) scale(0.9);
+  }
+}
+
+@keyframes confettiFall {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx, 0px)), var(--dy, 90px)) rotate(var(--rot, 360deg)) scale(0.65);
+  }
+}
+
+@keyframes rainbowTrailFade {
+  0% { opacity: 0.85; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.35); }
+}
+
+@keyframes gachaShake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  15% { transform: translateX(-5px) rotate(-3deg); }
+  30% { transform: translateX(5px) rotate(3deg); }
+  45% { transform: translateX(-4px) rotate(-2deg); }
+  60% { transform: translateX(4px) rotate(2deg); }
+  75% { transform: translateX(-2px) rotate(-1deg); }
+}
+
+@keyframes capsuleDrop {
+  0% { opacity: 0; transform: translateY(-60px) scale(0.6) rotate(-120deg); }
+  55% { opacity: 1; transform: translateY(10px) scale(1.08) rotate(25deg); }
+  78% { transform: translateY(-6px) scale(0.98) rotate(-8deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+}
+
+@keyframes paperCrumpleFeed {
+  0% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+  40% { opacity: 1; transform: translateY(-10px) scale(0.55) rotate(120deg); border-radius: 50%; }
+  100% { opacity: 0; transform: translateY(42px) scale(0.1) rotate(420deg); border-radius: 50%; }
+}
+
+@keyframes chomp {
+  0%, 100% { transform: scale(1, 1); }
+  25% { transform: scale(1.09, 0.9); }
+  50% { transform: scale(0.95, 1.07); }
+  75% { transform: scale(1.06, 0.94); }
+}
+
+@keyframes jarShake {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-9deg); }
+  40% { transform: rotate(9deg); }
+  60% { transform: rotate(-6deg); }
+  80% { transform: rotate(5deg); }
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.9) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes slideToast {
+  0% { opacity: 0; transform: translate(-50%, 12px) scale(0.95); }
+  14% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  86% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -8px) scale(0.96); }
+}
+
+@keyframes sparklePulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+@keyframes tailWag {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(18deg); }
+}
+
+@keyframes hugBounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+/* Reusable animation utility classes */
+.anim-float { animation: floatGentle 3.2s ease-in-out infinite; }
+.anim-sway { animation: sway 4.5s ease-in-out infinite; transform-origin: bottom center; }
+.anim-spin-slow { animation: spinReel 2.8s linear infinite; }
+.anim-shake { animation: gachaShake 0.65s ease-in-out; }
+.anim-jar-shake { animation: jarShake 0.55s ease-in-out; }
+.anim-chomp { animation: chomp 0.45s ease-in-out 2; }
+.anim-jump { animation: jumpCelebrate 0.65s cubic-bezier(0.3, 1.3, 0.5, 1); }
+
+/* SVG character state hooks */
+.bo-character.state-idle .bo-body-group {
+  animation: breathe 3s ease-in-out infinite;
+  transform-origin: 0px 0px;
+}
+
+.bo-character.state-walk .bo-body-group {
+  animation: walkBob 0.38s ease-in-out infinite;
+  transform-origin: 0px 0px;
+}
+
+.bo-character.state-burst .bo-body-group {
+  animation: walkBob 0.22s ease-in-out infinite;
+  transform-origin: 0px 0px;
+}
+
+.bo-character.state-celebrate .bo-body-group {
+  animation: jumpCelebrate 0.68s cubic-bezier(0.25, 1.4, 0.5, 1);
+  transform-origin: 0px 0px;
+}
+
+.bo-character.state-sit .bo-body-group {
+  transform: translateY(3px);
+}
+
+.bo-hug-overlay {
+  animation: hugBounce 1.8s ease-in-out infinite;
+  transform-origin: 0px -12px;
+}
+
+.map-paw-indicator {
+  animation: pawBounce 1.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+  cursor: pointer;
+}
+
+.bench-sparkle {
+  animation: sparklePulse 2.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.palm-frond {
+  animation: sway 5.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+
+.cat-tail {
+  animation: tailWag 1.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+}
+
+.lake-ripple {
+  animation: ripplePulse 4.6s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

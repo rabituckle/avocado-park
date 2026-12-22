@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Tiệm Bơ Dạo Bước — không gian chữa lành 3D pastel quanh Hồ Bảy Mẫu: gõ chữ để bé Bơ bước đi, nghe nhạc, vẽ hý hoáy, gửi muộn phiền cho quái vật ăn mất." />
+  <meta name="theme-color" content="#DCE8DE" />
+  <meta name="color-scheme" content="light" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Tiệm Bơ Dạo Bước — Avocado Park 3D" />
+  <meta property="og:description" content="Dạo bước cùng bé Bơ quanh Hồ Bảy Mẫu: một góc 3D pastel nhẹ nhàng, không áp lực." />
+  <link rel="modulepreload" href="js/app.js" />
+  <link rel="modulepreload" href="vendor/three.module.min.js" />
+  <title>Tiệm Bơ Dạo Bước — Avocado Park 3D</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 40'%3E%3Cpath d='M18 2 C25 2 31 12 31 23 C31 32 25 38 18 38 C11 38 5 32 5 23 C5 12 11 2 18 2 Z' fill='%236F9472'/%3E%3Cpath d='M18 5.5 C23.2 5.5 27.6 13.5 27.6 22.8 C27.6 29.8 23.4 34.6 18 34.6 C12.6 34.6 8.4 29.8 8.4 22.8 C8.4 13.5 12.8 5.5 18 5.5 Z' fill='%23EEF3C9'/%3E%3Ccircle cx='18' cy='24.5' r='6.4' fill='%239C6B4E'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Nunito:wght@500;600;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" />
+  <noscript>  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Nunito:wght@500;600;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/polish.css" />
+  <link rel="stylesheet" href="css/features.css" />
+</head>
+<body data-weather="sunny">
+  <a class="skip-link" href="#typing-input">Bỏ qua tới ô gõ chữ</a>
+
+  <!-- Boot loader (removed once the first 3D frame is drawn) -->
+  <div class="boot-loader" id="boot-loader" role="status" aria-live="polite">
+    <div class="boot-avocado" aria-hidden="true">🥑</div>
+    <div class="boot-title">Tiệm Bơ Dạo Bước</div>
+    <div class="boot-sub">Đang dọn công viên cho Bơ…</div>
+    <div class="boot-bar" aria-hidden="true"><span></span></div>
+  </div>
+
+  <!-- Shown only when WebGL is unavailable; the companion tools below still work -->
+  <div class="webgl-fallback hidden" id="webgl-fallback" role="alert">
+    <div class="webgl-fallback-card">
+      <div style="font-size:2rem">🥑💤</div>
+      <strong>Trình duyệt chưa bật được đồ họa 3D</strong>
+      <p>Bơ chưa thể dạo công viên lúc này. Bạn thử bật tăng tốc phần cứng, cập nhật trình duyệt hoặc mở bằng Chrome/Edge/Safari mới nhé. Các công cụ bên cạnh (nhạc, hẹn giờ, sổ tay, vẽ, quái vật ăn muộn phiền…) vẫn dùng bình thường.</p>
+    </div>
+  </div>
+  <noscript><div class="webgl-fallback"><div class="webgl-fallback-card"><strong>Cần bật JavaScript</strong><p>Tiệm Bơ Dạo Bước cần JavaScript để chạy cảnh 3D.</p></div></div></noscript>
+
+  <!-- Full-Screen 3D World -->
+  <div class="world-root" id="park-viewport">
+    <canvas id="park-canvas-3d" role="img" aria-label="Cảnh 3D công viên Thống Nhất quanh Hồ Bảy Mẫu. Dùng phím mũi tên hoặc WASD để đi, hoặc gõ chữ vào ô bên dưới."></canvas>
+    <div class="world-labels-layer" id="world-labels-layer">
+      <div class="hug-bubble-3d hidden" id="hug-bubble-3d">Nghỉ một chút nhé Bơ ơi! ♥</div>
+    </div>
+    <div class="fx-layer" id="fx-layer"></div>
+    <div class="ephemeral-layer" id="ephemeral-layer"></div>
+  </div>
+
+  <!-- Floating Top HUD -->
+  <header class="hud-top">
+    <div class="glass-pill-group">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="26" viewBox="0 0 36 40">
+            <path d="M18 2 C25 2 31 12 31 23 C31 32 25 38 18 38 C11 38 5 32 5 23 C5 12 11 2 18 2 Z" fill="#6F9472" />
+            <path d="M18 5.5 C23.2 5.5 27.6 13.5 27.6 22.8 C27.6 29.8 23.4 34.6 18 34.6 C12.6 34.6 8.4 29.8 8.4 22.8 C8.4 13.5 12.8 5.5 18 5.5 Z" fill="#EEF3C9" />
+            <circle cx="18" cy="24.5" r="6.4" fill="#9C6B4E" />
+            <circle cx="16" cy="22.5" r="1.8" fill="#C49A7C" opacity="0.7" />
+            <circle cx="14" cy="14.2" r="1.4" fill="#4A4238" />
+            <circle cx="22" cy="14.2" r="1.4" fill="#4A4238" />
+            <ellipse cx="11.6" cy="16.2" rx="2.1" ry="1.2" fill="#E8A598" opacity="0.85" />
+            <ellipse cx="24.4" cy="16.2" rx="2.1" ry="1.2" fill="#E8A598" opacity="0.85" />
+            <path d="M15.8 16 Q18 17.8 20.2 16" fill="none" stroke="#4A4238" stroke-width="1.3" stroke-linecap="round" />
+            <path d="M18 3 Q21 -1 24 2.5 Q20.5 4.5 18 3 Z" fill="#8CC084" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Tiệm Bơ Dạo Bước</h1>
+          <div class="brand-sub">Avocado Park 3D • Hồ Bảy Mẫu</div>
+        </div>
+      </div>
+
+      <div class="weather-bar" role="group" aria-label="Trạm dự báo thời tiết tâm trạng">
+        <button class="weather-btn active" data-weather="sunny" aria-pressed="true" title="Nắng vàng rực rỡ">☀️ <span>Nắng vàng</span></button>
+        <button class="weather-btn" data-weather="cloudy" aria-pressed="false" title="Trời nhiều mây mát mẻ">⛅ <span>Mây</span></button>
+        <button class="weather-btn" data-weather="sunset" aria-pressed="false" title="Hoàng hôn tím mộng mơ">🌇 <span>Hoàng hôn</span></button>
+        <button class="weather-btn" data-weather="night" aria-pressed="false" title="Đêm đom đóm">🌙 <span>Đom đóm</span></button>
+        <button class="weather-btn" data-weather="rain" aria-pressed="false" title="Mưa phùn dịu nhẹ">🌧️ <span>Mưa</span></button>
+      </div>
+    </div>
+
+    <div class="glass-pill-group">
+      <button class="pill-btn" id="btn-camera-mode" title="Đổi góc nhìn 3D (Sau lưng ↔ Góc nghiêng)">
+        🎥 <span id="camera-mode-label">Sau lưng</span>
+      </button>
+
+      <div class="ambient-ctrl" title="Âm thanh thiên nhiên công viên">
+        <button id="btn-ambient-mute" aria-label="Bật/tắt âm thanh công viên">🔊</button>
+        <input id="ambient-volume" type="range" min="0" max="100" value="45" aria-label="Âm lượng công viên" />
+      </div>
+
+      <div class="coin-badge" id="coin-badge" title="Đồng Xu Bơ">
+        <span>🪙</span>
+        <span id="coin-count">5</span>
+        <span>Xu</span>
+      </div>
+
+      <button class="pill-btn accent" id="btn-open-gachapon">🎰 <span class="lbl">Gắp Thú</span></button>
+      <button class="pill-btn blush" id="btn-open-candy" title="Hũ Kẹo Ngọt" aria-label="Mở Hũ Kẹo Ngọt">🍬</button>
+    </div>
+  </header>
+
+  <!-- Floating Left Status & Landmarks -->
+  <div class="hud-status-stack">
+    <div class="map-hud-pill" id="walk-status-pill">
+      <span id="walk-status-icon">🥑</span>
+      <span id="walk-status-text">Đang ngắm mây bên Hồ Bảy Mẫu</span>
+    </div>
+    <div class="row-center" style="gap:6px;">
+      <button class="map-hud-pill" id="btn-open-bulletin">📌 Lời nhắn hôm nay</button>
+      <button class="map-hud-pill" id="btn-spawn-cat-now">🐾 Tìm mèo</button>
+    </div>
+    <div class="camera-hint" id="camera-hint">Kéo chuột xoay góc 3D • Cuộn để zoom • ↑↓←→/WASD đi tự do</div>
+  </div>
+
+  <!-- Proximity Prompt -->
+  <button class="map-prompt-pill hidden" id="map-prompt-pill"></button>
+
+  <!-- Reopen Sidebar Toggle (visible when collapsed) -->
+  <button class="sidebar-reopen-btn hidden" id="btn-expand-sidebar">
+    📻 Công cụ & Nhạc ◀
+  </button>
+
+  <!-- Collapsible Right HUD Sidebar -->
+  <aside class="sidebar-shell" id="sidebar-shell">
+    <div class="row-between" style="padding:0 2px;">
+      <span class="map-hud-pill" style="font-size:0.74rem; padding:4px 10px;">🌿 Bảng đồng hành</span>
+      <button class="pill-btn" id="btn-collapse-sidebar" style="padding:4px 10px; font-size:0.75rem;">Thu gọn ▶</button>
+    </div>
+
+    <div class="sidebar-scroll">
+      <!-- Walkman YT Player -->
+      <div class="side-card">
+        <div class="side-card-head">
+          <h2 class="side-card-title">📻 Máy Nghe Nhạc YT</h2>
+          <button class="mini-icon-btn" id="btn-toggle-yt-video" title="Ẩn/hiện khung video" aria-label="Ẩn hoặc hiện khung video">📺</button>
+        </div>
+
+        <div class="walkman-deck">
+          <div class="cassette-window">
+            <div class="reel" id="reel-left"></div>
+            <div class="track-meta">
+              <div class="track-title" id="yt-track-title">Nhạc chill dạo hồ</div>
+              <div class="track-sub" id="yt-track-sub">Nhấn Play để nghe</div>
+            </div>
+            <div class="reel" id="reel-right"></div>
+          </div>
+
+          <div class="walkman-controls">
+            <button class="wk-btn" id="yt-prev" title="Bài trước" aria-label="Bài trước">⏮</button>
+            <button class="wk-btn play" id="yt-play" title="Phát / Tạm dừng" aria-label="Phát hoặc tạm dừng">▶</button>
+            <button class="wk-btn" id="yt-next" title="Bài tiếp" aria-label="Bài tiếp theo">⏭</button>
+            <button class="wk-btn" id="yt-loop" title="Lặp lại" aria-label="Lặp lại">🔁</button>
+          </div>
+
+          <div class="walkman-vol">
+            <span>🎵</span>
+            <input id="yt-volume" type="range" min="0" max="100" value="65" aria-label="Âm lượng nhạc YouTube" />
+            <span id="yt-vol-label">65%</span>
+          </div>
+
+          <div class="yt-player-frame-wrap" id="yt-frame-wrap">
+            <div id="yt-iframe-target"></div>
+          </div>
+        </div>
+
+        <div class="playlist-box" id="yt-playlist-box"></div>
+
+        <button class="pill-btn" id="btn-toggle-add-yt" style="width:100%; justify-content:center; margin-top:7px;">
+          + Thêm link YouTube / Playlist
+        </button>
+
+        <form class="add-yt-form hidden" id="add-yt-form">
+          <input type="text" class="soft-input" id="yt-url-input" placeholder="Dán link YouTube hoặc Playlist..." required />
+          <input type="text" class="soft-input" id="yt-title-input" placeholder="Tên gợi nhớ (tùy chọn)..." />
+          <div class="row-between">
+            <button type="button" class="chip-btn" id="yt-cancel-add">Hủy</button>
+            <button type="submit" class="pill-btn accent" style="padding:5px 12px;">Lưu vào máy</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Gentle Session Timer -->
+      <div class="side-card">
+        <div class="side-card-head">
+          <h2 class="side-card-title">⏱️ Phiên Dạo Bước</h2>
+          <span class="text-soft" style="font-size:0.72rem; font-weight:700;" id="timer-mode-label">Đếm ngược</span>
+        </div>
+
+        <div class="timer-modes">
+          <button class="chip-btn" data-timer="15">15p</button>
+          <button class="chip-btn active" data-timer="25">25p</button>
+          <button class="chip-btn" data-timer="45">45p</button>
+          <button class="chip-btn" data-timer="free">Tự do</button>
+        </div>
+
+        <div class="timer-display" id="timer-display" role="timer" aria-live="off">25:00</div>
+        <div class="timer-progress">
+          <div class="timer-progress-bar" id="timer-progress-bar"></div>
+        </div>
+
+        <div class="timer-actions">
+          <button class="pill-btn accent" id="btn-timer-toggle">▶ Bắt đầu</button>
+          <button class="pill-btn" id="btn-timer-reset">↺ Đặt lại</button>
+        </div>
+      </div>
+
+      <!-- Session Tasks -->
+      <div class="side-card">
+        <div class="side-card-head">
+          <h2 class="side-card-title">📝 Việc nhỏ hôm nay</h2>
+          <span class="text-soft" style="font-size:0.74rem; font-weight:700;" id="task-counter">0/5</span>
+        </div>
+
+        <div class="task-list" id="task-list"></div>
+
+        <form class="task-add-row" id="task-form">
+          <input type="text" class="soft-input" id="task-input" maxlength="60" placeholder="Thêm 1 việc nhỏ nhẹ nhàng..." />
+          <button type="submit" class="pill-btn accent" style="padding:6px 11px;">+</button>
+        </form>
+      </div>
+
+      <button class="pill-btn" id="btn-sidebar-journal" style="width:100%; justify-content:center; padding:9px 14px;">
+        📖 Sổ Tay & Tổng Kết Phiên
+      </button>
+    </div>
+  </aside>
+
+  <!-- Floating Bottom Dock & Typing Bar -->
+  <div class="hud-bottom">
+    <nav class="map-dock" aria-label="Công cụ dạo bước">
+      <button class="dock-btn" id="btn-open-sketchpad">🎨 Góc Hý Hoáy</button>
+      <button class="dock-btn" id="btn-open-wardrobe">👕 Tủ Đồ</button>
+      <button class="dock-btn" id="btn-open-costume">🖌 Vẽ Áo</button>
+      <button class="dock-btn" id="btn-open-cats">🐱 Sổ Mèo <span class="dock-badge" id="cats-badge">0/6</span></button>
+      <button class="dock-btn" id="btn-open-worry">👾 Quái Vật</button>
+      <button class="dock-btn" id="btn-open-journal">📖 Sổ Tay</button>
+    </nav>
+
+    <footer class="typing-bar">
+      <div class="typing-input-wrap">
+        <span style="font-size:1.15rem;">⌨️</span>
+        <input
+          type="text"
+          id="typing-input"
+          class="typing-input"
+          aria-label="Gõ chữ để Bơ bước đi"
+          enterkeyhint="send"
+          autocomplete="off"
+          placeholder="Gõ gì đó để Bơ bước đi — từng chữ sẽ bay lên từ đầu Bơ theo từng bước chân..."
+        />
+      </div>
+      <button class="keep-toggle" id="btn-keep-thoughts" title="Lưu dòng chữ tâm sự vào sổ tay phiên này">
+        💌 <span>Giữ lời nhắn</span>
+      </button>
+      <button class="keep-toggle" id="btn-magic-hints" title="Gợi ý từ khóa phép thuật">
+        ✨ <span>Bí kíp</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Modal: Bench Note -->
+  <div class="modal-backdrop hidden" id="modal-bench" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="bench-modal-title">🪑 Ghế Đá Bí Mật</h3>
+        <button class="modal-close" data-close="modal-bench" aria-label="Đóng">✕</button>
+      </div>
+      <div class="note-paper">
+        <div class="text-soft" style="font-size:0.78rem; font-weight:700;" id="bench-modal-loc"></div>
+        <p class="note-handwriting" id="bench-modal-text"></p>
+        <div class="text-soft" style="font-size:0.82rem;" id="bench-modal-tag"></div>
+      </div>
+      <div class="row-between" style="margin-top:14px;">
+        <span class="text-soft" style="font-size:0.8rem;" id="bench-read-progress"></span>
+        <button class="pill-btn accent" data-close="modal-bench">Đứng dậy đi tiếp 🥑</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Bulletin Board -->
+  <div class="modal-backdrop hidden" id="modal-bulletin" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">📌 Bảng Tin Đầu Cổng Trần Nhân Tông</h3>
+        <button class="modal-close" data-close="modal-bulletin" aria-label="Đóng">✕</button>
+      </div>
+      <div class="note-paper">
+        <div class="text-soft" style="font-size:0.78rem; font-weight:700;" id="bulletin-date"></div>
+        <p class="note-handwriting" id="bulletin-quote"></p>
+        <div style="font-size:1.3rem;">🥑 🌿 ☀️</div>
+      </div>
+      <div style="margin-top:14px; background:#fff; border-radius:14px; padding:12px 14px; border:1px solid var(--border-soft);">
+        <div style="font-weight:700; font-size:0.85rem; margin-bottom:4px;">✨ Từ khóa phép thuật khi gõ:</div>
+        <div class="keyword-chips">
+          <span class="kw-chip">mưa / rain → Bật ô pastel 3D</span>
+          <span class="kw-chip">mèo / meow → Mèo 3D chạy lại gần</span>
+          <span class="kw-chip">mệt / ôm → Quả bơ lớn ôm chầm</span>
+          <span class="kw-chip">trà sữa / matcha → Cầm ly nước mát</span>
+          <span class="kw-chip">đói → Cô Xiên mời một món ở quầy xiên bẩn</span>
+        </div>
+      </div>
+      <div class="row-between" style="margin-top:12px;">
+        <span class="text-soft" style="font-size:0.78rem;">Mẹo: Kéo chuột để xoay góc nhìn • Cuộn chuột để zoom gần/xa.</span>
+        <button class="pill-btn" id="btn-another-quote">Xem lời nhắn khác</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Gachapon -->
+  <div class="modal-backdrop hidden" id="modal-gachapon" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">🎰 Máy Gắp Thú Pastel</h3>
+        <button class="modal-close" data-close="modal-gachapon" aria-label="Đóng">✕</button>
+      </div>
+      <div class="gachapon-stage">
+        <div id="gachapon-machine-svg"></div>
+        <div class="row-center">
+          <span class="coin-badge">🪙 <span id="gacha-coin-count">5</span> Xu Bơ</span>
+          <button class="pill-btn accent" id="btn-spin-gacha" style="padding:10px 22px; font-size:0.95rem;">
+            Quay 1 quả bóng (1 Xu)
+          </button>
+        </div>
+        <div class="gachapon-result hidden" id="gachapon-result"></div>
+        <p class="text-soft" style="font-size:0.78rem; margin:0; text-align:center;">
+          Hoàn thành 1 việc nhỏ, 1 phiên dạo bộ, hoặc đi hết 1 vòng Hồ Bảy Mẫu để nhận thêm Xu Bơ!
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Wardrobe -->
+  <div class="modal-backdrop hidden" id="modal-wardrobe" role="dialog" aria-modal="true">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h3 class="modal-title">👕 Tủ Đồ Chibi Của Bơ</h3>
+        <button class="modal-close" data-close="modal-wardrobe" aria-label="Đóng">✕</button>
+      </div>
+      <div class="wardrobe-layout">
+        <div class="wardrobe-preview">
+          <div id="wardrobe-preview-svg" style="height:150px; display:grid; place-items:center;"></div>
+          <div style="font-weight:700; margin-top:4px;" id="wardrobe-equipped-name">Chồi non</div>
+          <div class="text-soft" style="font-size:0.76rem; margin-top:2px;" id="wardrobe-progress"></div>
+        </div>
+        <div class="wardrobe-grid" id="wardrobe-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Cats Encounter / Album -->
+  <div class="modal-backdrop hidden" id="modal-cats" role="dialog" aria-modal="true">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h3 class="modal-title" id="cats-modal-title">🐱 Sổ Tay Mèo Công Viên</h3>
+        <button class="modal-close" data-close="modal-cats" aria-label="Đóng">✕</button>
+      </div>
+      <div id="cat-encounter-card" class="cat-card-hero hidden"></div>
+      <div class="cats-grid" id="cats-album-grid"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Sketchpad -->
+  <div class="modal-backdrop hidden" id="modal-sketchpad" role="dialog" aria-modal="true">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h3 class="modal-title">🎨 Góc Hý Hoáy (Vẽ thư giãn)</h3>
+        <button class="modal-close" data-close="modal-sketchpad" aria-label="Đóng">✕</button>
+      </div>
+      <div class="sketch-toolbar">
+        <div class="tool-group" id="sketch-tools">
+          <button class="chip-btn active" data-tool="pencil">✏️ Bút chì</button>
+          <button class="chip-btn" data-tool="marker">🖊 Bút dạ</button>
+          <button class="chip-btn" data-tool="watercolor">🖌 Màu nước</button>
+          <button class="chip-btn" data-tool="eraser">🧽 Tẩy</button>
+        </div>
+        <div class="tool-group" style="font-size:0.76rem; font-weight:700;">
+          <span>Cỡ nét:</span>
+          <input type="range" id="sketch-size" min="2" max="28" value="6" style="width:72px; accent-color:var(--accent-avocado);" />
+        </div>
+      </div>
+      <div class="sketch-toolbar">
+        <div class="tool-group" id="sketch-colors"></div>
+        <div class="tool-group">
+          <button class="chip-btn" id="sketch-undo">↩ Hoàn tác</button>
+          <button class="chip-btn" id="sketch-clear">🗑 Xóa trang</button>
+        </div>
+      </div>
+      <div class="sketch-canvas-wrap">
+        <canvas id="sketch-canvas" width="660" height="380"></canvas>
+      </div>
+      <div class="row-between">
+        <span class="text-soft" style="font-size:0.78rem;">Xuất khung ảnh Polaroid có đóng dấu ngày & icon quả bơ nhé!</span>
+        <div class="row-center">
+          <button class="pill-btn" id="sketch-save-journal">💌 Đính vào Sổ Tay</button>
+          <button class="pill-btn accent" id="sketch-export-polaroid">📸 Tải ảnh Polaroid</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Worry Eater -->
+  <div class="modal-backdrop hidden" id="modal-worry" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">👾 Quái Vật Ăn Muộn Phiền</h3>
+        <button class="modal-close" data-close="modal-worry" aria-label="Đóng">✕</button>
+      </div>
+      <div class="worry-stage">
+        <div id="worry-monster-svg"></div>
+        <div class="worry-paper" id="worry-paper">
+          <textarea
+            id="worry-input"
+            class="soft-textarea text-hand"
+            rows="4"
+            style="font-size:1.18rem; background:#FFFDF7;"
+            placeholder="Viết ra mọi điều làm Bơ mệt, bực, hay nặng lòng... Quái vật sẽ nhai rộp rộp và biến chúng thành bong bóng trái tim (xóa vĩnh viễn, không lưu lại đâu!)."
+          ></textarea>
+        </div>
+        <button class="pill-btn blush" id="btn-feed-worry" style="padding:10px 22px; font-size:0.95rem;">
+          🫶 Vo tròn & cho Quái Vật ăn!
+        </button>
+        <div id="worry-feedback" class="text-hand" style="font-size:1.25rem; color:var(--accent-avocado-dark); min-height:28px; text-align:center;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Affirmation Candy Jar -->
+  <div class="modal-backdrop hidden" id="modal-candy" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">🍬 Hũ Kẹo Ngọt Của Bơ</h3>
+        <button class="modal-close" data-close="modal-candy" aria-label="Đóng">✕</button>
+      </div>
+      <div class="gachapon-stage">
+        <div id="candy-jar-svg" style="cursor:pointer;" title="Nhấn để bốc 1 viên kẹo ngọt!"></div>
+        <button class="pill-btn blush" id="btn-pick-candy" style="padding:10px 22px; font-size:0.95rem;">
+          🍬 Bốc 1 viên kẹo ngọt
+        </button>
+        <div class="note-paper hidden" id="candy-note-box" style="width:100%;">
+          <div style="font-size:0.78rem; font-weight:700;" class="text-soft" id="candy-flavor"></div>
+          <p class="note-handwriting" id="candy-text"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Journal & End-of-Session Summary -->
+  <div class="modal-backdrop hidden" id="modal-journal" role="dialog" aria-modal="true">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h3 class="modal-title">📖 Sổ Tay Thành Tựu & Cảm Nghĩ</h3>
+        <button class="modal-close" data-close="modal-journal" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="journal-summary-grid">
+        <div class="stat-pill">
+          <div class="stat-num" id="sum-tasks">0</div>
+          <div class="stat-lbl">Việc nhỏ đã làm</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-num" id="sum-cats">0/6</div>
+          <div class="stat-lbl">Mèo đã kết bạn</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-num" id="sum-benches">0/6</div>
+          <div class="stat-lbl">Ghế đá đã đọc</div>
+        </div>
+      </div>
+
+      <div style="background:#fff; border:1px solid var(--border-soft); border-radius:16px; padding:14px; margin-bottom:14px;">
+        <div style="font-weight:700; margin-bottom:6px;" id="journal-prompt-text">Hôm nay điều nhỏ xíu nào làm Bơ thấy dễ chịu nhất?</div>
+        <textarea id="journal-reflection-input" class="soft-textarea text-hand" rows="3" style="font-size:1.12rem;" placeholder="Viết vài dòng nhẹ nhàng lưu cho riêng Bơ..."></textarea>
+        <div id="journal-kept-thoughts" class="text-soft" style="font-size:0.78rem; margin-top:6px;"></div>
+        <div id="journal-doodle-preview" style="margin-top:8px;"></div>
+        <div class="row-between" style="margin-top:10px;">
+          <div class="row-center">
+            <button class="chip-btn" id="btn-export-data">⬇ Sao lưu JSON</button>
+            <label class="chip-btn" style="cursor:pointer;">
+              ⬆ Khôi phục JSON
+              <input type="file" id="input-import-data" accept="application/json" hidden />
+            </label>
+          </div>
+          <button class="pill-btn accent" id="btn-save-journal">💾 Lưu trang sổ tay</button>
+        </div>
+      </div>
+
+      <h4 style="margin:0 0 8px; font-size:0.92rem;">🗂 Các trang đã lưu</h4>
+      <div id="journal-entries-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Gentle Session Reminder -->
+  <div class="modal-backdrop hidden" id="modal-reminder" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:420px; text-align:center;">
+      <div style="font-size:2.8rem; margin-bottom:6px;" class="anim-float">🥑✨</div>
+      <h3 style="margin:0 0 6px;">Phiên dạo bước hoàn thành rồi!</h3>
+      <p class="text-hand" style="font-size:1.25rem; margin:0 0 12px; color:var(--text-main);" id="reminder-message">
+        Cảm ơn Bơ đã đồng hành cùng bản thân thật dịu dàng. Tặng Bơ 1 Đồng Xu Bơ nhé!
+      </p>
+      <div class="row-center">
+        <button class="pill-btn" data-close="modal-reminder">Uống ngụm nước 💧</button>
+        <button class="pill-btn accent" id="btn-reminder-journal">Mở Sổ Tay 📖</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+  <script data-goatcounter="https://rabituckle.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+/* Tiệm Bơ Dạo Bước — Pastel Design Tokens & Weather Themes */
+:root {
+  /* Core Palette from Blueprint */
+  --bg-cream: #FAF8F5;
+  --bg-sage: #EBF2EC;
+  --bg-card: #FFFFFF;
+  --bg-card-soft: #F6F2EB;
+  --bg-dock: rgba(250, 248, 245, 0.88);
+
+  --lake-water: #B8D8D8;
+  --lake-deep: #9FC9C9;
+  --lake-shore: #E9E2D2;
+
+  --accent-avocado: #7A9D7E;
+  --accent-avocado-dark: #5C7E61;
+  --accent-avocado-light: #C6D9C4;
+  --accent-avocado-flesh: #EEF3C9;
+  --accent-seed: #9C6B4E;
+
+  --accent-blush: #E8A598;
+  --accent-blush-soft: #F7DDD7;
+  --accent-sun: #F2C97D;
+  --accent-sun-soft: #FBF0D3;
+  --accent-lavender: #C7B9D9;
+  --accent-sky: #B8D4E8;
+  --accent-matcha: #9DBE96;
+
+  --text-main: #4A4238;
+  --text-soft: #8C7F70;
+  --text-muted: #B0A394;
+
+  --border-soft: rgba(74, 66, 56, 0.11);
+  --border-warm: rgba(122, 157, 126, 0.28);
+
+  /* Typography */
+  --font-ui: 'Quicksand', 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-hand: 'Patrick Hand', 'Mali', cursive;
+  --font-hand-alt: 'Mali', 'Patrick Hand', cursive;
+
+  /* Elevation */
+  --shadow-xs: 0 2px 8px rgba(74, 66, 56, 0.05);
+  --shadow-sm: 0 4px 14px rgba(74, 66, 56, 0.07);
+  --shadow-md: 0 10px 28px rgba(74, 66, 56, 0.11);
+  --shadow-lg: 0 18px 46px rgba(74, 66, 56, 0.16);
+  --shadow-glow-avocado: 0 0 0 3px rgba(122, 157, 126, 0.22);
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Weather Ambient Overlay Filter */
+  --map-filter: none;
+  --weather-tint: rgba(255, 240, 200, 0.06);
+  --weather-badge-bg: #FBF0D3;
+  --weather-badge-fg: #7A5C21;
+}
+
+/* Weather Mood Overrides */
+body[data-weather="sunny"] {
+  --map-filter: saturate(1.03) brightness(1.02);
+  --weather-tint: radial-gradient(circle at 18% 12%, rgba(255, 232, 158, 0.28), transparent 55%);
+  --weather-badge-bg: #FBF0D3;
+  --weather-badge-fg: #7A5C21;
+}
+
+body[data-weather="cloudy"] {
+  --map-filter: saturate(0.88) brightness(0.98);
+  --weather-tint: linear-gradient(180deg, rgba(215, 226, 232, 0.24), rgba(235, 242, 236, 0.12));
+  --weather-badge-bg: #E3ECEF;
+  --weather-badge-fg: #4D626B;
+}
+
+body[data-weather="sunset"] {
+  --map-filter: saturate(1.08) sepia(0.14) brightness(0.96);
+  --weather-tint: linear-gradient(155deg, rgba(216, 158, 210, 0.28) 0%, rgba(245, 178, 138, 0.26) 52%, rgba(164, 146, 204, 0.22) 100%);
+  --weather-badge-bg: #F2DFEE;
+  --weather-badge-fg: #6E4970;
+}
+
+body[data-weather="night"] {
+  --map-filter: saturate(0.75) brightness(0.72) hue-rotate(8deg);
+  --weather-tint: radial-gradient(circle at 62% 55%, rgba(64, 88, 130, 0.28), rgba(28, 38, 66, 0.56));
+  --weather-badge-bg: #DDE3F2;
+  --weather-badge-fg: #344166;
+}
+
+body[data-weather="rain"] {
+  --map-filter: saturate(0.84) brightness(0.92);
+  --weather-tint: linear-gradient(180deg, rgba(165, 195, 208, 0.30), rgba(190, 214, 218, 0.18));
+  --weather-badge-bg: #DDECF0;
+  --weather-badge-fg: #39606B;
+}
+
